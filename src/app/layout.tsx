@@ -3,10 +3,12 @@ import type { CSSProperties } from "react";
 import { Fraunces, Manrope } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import { FavoritesProvider } from "@/components/providers/favorites-provider";
+import { SiteContactProvider } from "@/components/providers/site-contact-provider";
 import { ToastProvider } from "@/components/providers/toast-provider";
 import { ToastContainer } from "@/components/feedback/toast-container";
 import { seedSiteDefaults } from "@/lib/brand";
 import { getSiteContent } from "@/lib/data/settings";
+import { siteContentFromSeed } from "@/lib/site-content-defaults";
 import { themeToCssVars } from "@/lib/themes";
 import "./globals.css";
 
@@ -77,12 +79,18 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   const themeStyle = themeToCssVars() as CSSProperties;
+  let content = siteContentFromSeed();
+  try {
+    content = await getSiteContent();
+  } catch {
+    // Keep seed content if DB is unreachable during build of global pages (e.g. not-found).
+  }
 
   return (
     <html
@@ -91,12 +99,14 @@ export default function RootLayout({
       style={themeStyle}
     >
       <body className="min-h-full flex flex-col">
-        <FavoritesProvider>
-          <ToastProvider>
-            {children}
-            <ToastContainer />
-          </ToastProvider>
-        </FavoritesProvider>
+        <SiteContactProvider content={content}>
+          <FavoritesProvider>
+            <ToastProvider>
+              {children}
+              <ToastContainer />
+            </ToastProvider>
+          </FavoritesProvider>
+        </SiteContactProvider>
         <Analytics />
       </body>
     </html>
