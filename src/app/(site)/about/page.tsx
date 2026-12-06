@@ -1,11 +1,15 @@
 import { PropertyImage } from "@/components/media/property-image";
 import { ButtonLink } from "@/components/ui/button";
-import { brand, whatsappLink } from "@/lib/brand";
+import { brand } from "@/lib/brand";
+import { getSiteContact, whatsappLinkFromContact } from "@/lib/data/settings";
 import { brandImages } from "@/lib/media";
 
 export const metadata = { title: "About" };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const contact = await getSiteContact();
+  const wa = whatsappLinkFromContact(contact);
+
   return (
     <div>
       <section className="section-padding bg-accent-light/20">
@@ -98,7 +102,7 @@ export default function AboutPage() {
               Browse properties
             </ButtonLink>
             <ButtonLink
-              href={whatsappLink()}
+              href={wa}
               variant="outline"
               size="lg"
               target="_blank"

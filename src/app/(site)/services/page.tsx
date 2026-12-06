@@ -1,54 +1,23 @@
 import { FaqSection } from "@/components/marketing/faq-section";
 import { ButtonLink } from "@/components/ui/button";
-import { faqs } from "@/data/mock/faqs";
-import { brand, whatsappLink } from "@/lib/brand";
+import { getFaqs } from "@/lib/data/faqs";
+import { getServices } from "@/lib/data/services";
+import { brand } from "@/lib/brand";
+import { getSiteContact, whatsappLinkFromContact } from "@/lib/data/settings";
 
 export const metadata = { title: "Services" };
 
-const services = [
-  {
-    title: "Property buying",
-    desc: "End-to-end help buying homes, villas, plots and commercial spaces — right price, clean paperwork, faster closing.",
-  },
-  {
-    title: "Property selling",
-    desc: "Market valuation, listing, buyer screening and negotiation support until registration is done.",
-  },
-  {
-    title: "Rentals & leasing",
-    desc: "Match owners with reliable tenants, and help renters find the right home or office with clear agreements.",
-  },
-  {
-    title: "Commercial advisory",
-    desc: "Showrooms, offices and investment assets across Udaipur’s high-visibility corridors.",
-  },
-  {
-    title: "Plots & land",
-    desc: "Residential plots with clear title guidance and practical advice on build readiness.",
-  },
-  {
-    title: "NRI investment advisory",
-    desc: "Remote-first buying for clients abroad — video walkthroughs, power of attorney coordination, and compliant documentation handoffs.",
-  },
-  {
-    title: "Legal & RERA compliance",
-    desc: "Title clarity checks, RERA registration review where applicable, and coordination through registry — so surprises show up early, not at signing.",
-  },
-  {
-    title: "Home loans & mortgages",
-    desc: "Introductions to bank and NBFC options that fit your profile — competitive rates, faster sanction support, and NRI loan pathways.",
-  },
-  {
-    title: "Interior consultation",
-    desc: "Curated designer and contractor introductions when you want a move-in-ready plan without running the fit-out alone.",
-  },
-  {
-    title: "Investment & resale strategy",
-    desc: "Locality comparisons, rental potential, hold-vs-sell timing, and appreciation context for serious buyers and owners.",
-  },
-];
+export default async function ServicesPage() {
+  const [services, faqs, contact] = await Promise.all([
+    getServices(),
+    getFaqs("services"),
+    getSiteContact(),
+  ]);
+  const wa = whatsappLinkFromContact(
+    contact,
+    "Hi, I'd like help choosing the right service.",
+  );
 
-export default function ServicesPage() {
   return (
     <div>
       <div className="section-padding">
@@ -61,7 +30,7 @@ export default function ServicesPage() {
 
           <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {services.map((s) => (
-              <div key={s.title} className="border-t border-border pt-6">
+              <div key={s.id ?? s.title} className="border-t border-border pt-6">
                 <h2 className="font-serif text-xl">{s.title}</h2>
                 <p className="mt-3 text-sm leading-relaxed text-muted">{s.desc}</p>
               </div>
@@ -80,7 +49,7 @@ export default function ServicesPage() {
                 Book a consultation
               </ButtonLink>
               <ButtonLink
-                href={whatsappLink()}
+                href={wa}
                 variant="inverse"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -92,7 +61,7 @@ export default function ServicesPage() {
         </div>
       </div>
 
-      <FaqSection items={faqs} className="bg-surface" />
+      <FaqSection items={faqs} />
     </div>
   );
 }

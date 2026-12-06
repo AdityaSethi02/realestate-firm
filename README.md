@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tandon Realty
 
-## Getting Started
+Next.js property site with Supabase Auth/Postgres/Storage, Prisma, admin CMS, enquiries (Resend), favorites, and saved-search alerts.
 
-First, run the development server:
+## Stack
+
+- **Next.js** (App Router) — public site + `/admin` + API routes
+- **Prisma 7** + Supabase Postgres
+- **Supabase Auth** (email + Google) and **Storage** (`property-images`)
+- **Resend** — enquiry + saved-search emails
+- **Cloudflare Turnstile** — optional spam protection on forms
+
+## Local setup
+
+1. Copy `.env.example` → `.env` and fill Supabase, `DATABASE_URL` / `DIRECT_URL`, `ADMIN_EMAIL`, `CRON_SECRET`.
+2. In Supabase: Auth redirect `http://localhost:3000/auth/callback`, Confirm email **off** for local, public bucket `property-images`.
+3. Install and seed:
 
 ```bash
+npm install
+npm run db:push
+npm run db:seed
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). Sign up with an email listed in `ADMIN_EMAIL` to access `/admin`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Useful scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Script | Purpose |
+|---|---|
+| `npm run dev` | Local UI + API |
+| `npm run db:push` | Sync Prisma schema |
+| `npm run db:seed` | Seed from `src/data/mock` (seed-only) |
+| `npm run db:studio` | Browse DB |
+| `npm run typecheck` | TypeScript |
 
-## Learn More
+## Production notes
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Set the same env vars on Vercel (including `APP_URL`).
+- `vercel.json` schedules daily `/api/cron/saved-search-alerts` (also keeps Supabase free projects warm). Set `CRON_SECRET`.
+- Optional: `NEXT_PUBLIC_TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY`.
+- Site contact/hours/social are editable in **Admin → Settings** and shown on the public site.

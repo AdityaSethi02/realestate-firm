@@ -5,13 +5,15 @@ import { PropertyCard } from "@/components/property/property-card";
 import { ButtonLink } from "@/components/ui/button";
 import { Icons } from "@/components/icons";
 import {
-  areas,
   getAreaBySlug,
   getPropertiesForArea,
-} from "@/data/mock/areas";
-import { brand, whatsappLink } from "@/lib/brand";
+  listAreas,
+} from "@/lib/data/areas";
+import { brand } from "@/lib/brand";
+import { getSiteContact, whatsappLinkFromContact } from "@/lib/data/settings";
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const areas = await listAreas();
   return areas.map((area) => ({ slug: area.slug }));
 }
 
@@ -21,7 +23,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const area = getAreaBySlug(slug);
+  const area = await getAreaBySlug(slug);
   return { title: area ? `${area.name} | Areas` : "Area" };
 }
 
@@ -31,10 +33,17 @@ export default async function AreaDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const area = getAreaBySlug(slug);
+  const area = await getAreaBySlug(slug);
   if (!area) notFound();
 
-  const listings = getPropertiesForArea(area.name);
+  const [listings, contact] = await Promise.all([
+    getPropertiesForArea(area.name),
+    getSiteContact(),
+  ]);
+  const wa = whatsappLinkFromContact(
+    contact,
+    `Hi, I'm interested in properties in ${area.name}.`,
+  );
 
   return (
     <div>
@@ -89,7 +98,7 @@ export default async function AreaDetailPage({
                 Book consultation
               </ButtonLink>
               <ButtonLink
-                href={whatsappLink(`Hi, I'm interested in properties in ${area.name}.`)}
+                href={wa}
                 variant="outline"
                 target="_blank"
                 rel="noopener noreferrer"

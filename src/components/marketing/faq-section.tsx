@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Icons } from "@/components/icons";
-import type { FaqItem } from "@/data/mock/faqs";
+import type { FaqItem } from "@/types/content";
 import { cn } from "@/lib/utils";
 
 export function FaqSection({

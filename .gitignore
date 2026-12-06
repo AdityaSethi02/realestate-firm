@@ -22,6 +22,7 @@
 
 # misc
 .DS_Store
+Thumbs.db
 *.pem
 
 # debug
@@ -32,6 +33,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -39,3 +41,18 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Prisma generated client (regenerated via `prisma generate` / postinstall)
+/src/generated/
+
+# Local agent / IDE skill packs (Prisma skills sync, Cursor, Claude, Devin)
+.agents/
+.claude/
+.cursor/
+.devin/
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+*.swo

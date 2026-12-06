@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { PropertyImage } from "@/components/media/property-image";
 import { Icons } from "@/components/icons";
-import { getJournalPosts } from "@/data/mock/journal";
+import { getJournalPosts } from "@/lib/data/journal";
 
 export const metadata = { title: "Journal" };
 
-export default function JournalPage() {
-  const posts = getJournalPosts();
+export default async function JournalPage() {
+  const posts = await getJournalPosts();
 
   return (
     <div className="section-padding">
@@ -38,7 +38,7 @@ export default function JournalPage() {
                 <h2 className="mt-2 font-serif text-xl text-foreground group-hover:text-accent">
                   {post.title}
                 </h2>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{post.excerpt}</p>
+                <p className="mt-2 flex-1 text-sm text-muted">{post.excerpt}</p>
                 <p className="mt-4 flex items-center gap-2 text-xs text-muted">
                   <span>
                     {new Date(post.date).toLocaleDateString("en-IN", {
@@ -47,7 +47,7 @@ export default function JournalPage() {
                       year: "numeric",
                     })}
                   </span>
-                  <span aria-hidden>·</span>
+                  <span>·</span>
                   <span>{post.readMinutes} min read</span>
                   <Icons.ArrowRight
                     className="ml-auto h-4 w-4 transition-transform group-hover:translate-x-0.5"

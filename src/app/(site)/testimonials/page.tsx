@@ -1,12 +1,17 @@
 import { StarRating } from "@/components/property/property-meta";
 import { ButtonLink } from "@/components/ui/button";
-import { getPublishedTestimonials } from "@/data/mock/reviews";
-import { brand, whatsappLink } from "@/lib/brand";
+import { getPublishedTestimonials } from "@/lib/data/reviews";
+import { brand } from "@/lib/brand";
+import { getSiteContact, whatsappLinkFromContact } from "@/lib/data/settings";
 
 export const metadata = { title: "Testimonials" };
 
-export default function TestimonialsPage() {
-  const testimonials = getPublishedTestimonials();
+export default async function TestimonialsPage() {
+  const [testimonials, contact] = await Promise.all([
+    getPublishedTestimonials(),
+    getSiteContact(),
+  ]);
+  const wa = whatsappLinkFromContact(contact);
 
   return (
     <div className="section-padding">
@@ -24,6 +29,14 @@ export default function TestimonialsPage() {
               <p className="mt-4 text-sm leading-relaxed text-foreground">
                 &ldquo;{review.comment}&rdquo;
               </p>
+              {review.response ? (
+                <div className="mt-4 rounded-lg bg-accent-light/60 px-4 py-3 text-sm text-muted">
+                  <p className="text-xs font-medium uppercase tracking-wider text-accent">
+                    Response from {brand.name}
+                  </p>
+                  <p className="mt-1 leading-relaxed">{review.response}</p>
+                </div>
+              ) : null}
               <p className="mt-4 text-sm font-medium text-foreground">{review.guestName}</p>
               <p className="text-xs text-muted">{review.role}</p>
             </div>
@@ -42,7 +55,7 @@ export default function TestimonialsPage() {
               Book consultation
             </ButtonLink>
             <ButtonLink
-              href={whatsappLink()}
+              href={wa}
               variant="inverse"
               target="_blank"
               rel="noopener noreferrer"

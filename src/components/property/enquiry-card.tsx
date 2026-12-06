@@ -3,8 +3,12 @@
 import { useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { brand, whatsappLink } from "@/lib/brand";
-import type { Property } from "@/data/mock/properties";
+import { TurnstileField, isTurnstileEnabled } from "@/components/spam/turnstile-field";
+import {
+  useSiteContact,
+  useWhatsAppLink,
+} from "@/components/providers/site-contact-provider";
+import type { Property } from "@/types/listing";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/components/providers/toast-provider";
 
@@ -16,10 +20,49 @@ interface EnquiryCardProps {
 
 export function EnquiryCard({ property, sticky = true, className }: EnquiryCardProps) {
   const { showToast } = useToast();
+  const contact = useSiteContact();
   const [visitOpen, setVisitOpen] = useState(false);
-  const wa = whatsappLink(
+  const [busy, setBusy] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const wa = useWhatsAppLink(
     `Hi, I'm interested in ${property.name} (${property.priceLabel}) at ${property.location}. Please share more details.`,
   );
+
+  async function onVisitSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (isTurnstileEnabled() && !turnstileToken) {
+      showToast("Please complete the spam check", "error");
+      return;
+    }
+    setBusy(true);
+    const fd = new FormData(e.currentTarget);
+    try {
+      const res = await fetch("/api/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "SITE_VISIT",
+          phone: String(fd.get("phone") || ""),
+          preferredDate: String(fd.get("date") || "") || null,
+          propertyId: property.id,
+          website: String(fd.get("website") || ""),
+          turnstileToken,
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Failed to submit");
+      }
+      showToast("Site visit request sent. We'll confirm shortly.", "success");
+      setVisitOpen(false);
+      setTurnstileToken(null);
+      e.currentTarget.reset();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Something went wrong", "error");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <Card className={cn(sticky && "lg:sticky lg:top-24", className)}>
@@ -58,52 +101,47 @@ export function EnquiryCard({ property, sticky = true, className }: EnquiryCardP
         <ButtonLink href="/contact" variant="outline" fullWidth>
           Book consultation
         </ButtonLink>
-        <Button
-          variant="ghost"
-          fullWidth
-          onClick={() => setVisitOpen((v) => !v)}
-        >
+        <Button variant="ghost" fullWidth onClick={() => setVisitOpen((v) => !v)}>
           Schedule a site visit
         </Button>
       </div>
 
       {visitOpen && (
-        <form
-          className="mt-4 space-y-3 border-t border-border pt-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            showToast("Site visit request sent (demo).", "success");
-            setVisitOpen(false);
-          }}
-        >
+        <form className="mt-4 space-y-3 border-t border-border pt-4" onSubmit={onVisitSubmit}>
           <input
             type="date"
+            name="date"
             required
             className="search-input"
             aria-label="Preferred visit date"
           />
           <input
             type="tel"
+            name="phone"
             required
             placeholder="Your phone"
             className="search-input"
             aria-label="Phone"
           />
-          <Button type="submit" fullWidth size="sm">
-            Request visit
+          <div className="absolute -left-[9999px] opacity-0" aria-hidden>
+            <input name="website" type="text" tabIndex={-1} autoComplete="off" />
+          </div>
+          <TurnstileField onToken={setTurnstileToken} />
+          <Button type="submit" fullWidth size="sm" disabled={busy}>
+            {busy ? "Sending…" : "Request visit"}
           </Button>
         </form>
       )}
 
       <p className="mt-4 text-center text-xs text-muted">
-        Usually replies within an hour · {brand.contact.hours}
+        Usually replies within an hour · {contact.hours}
       </p>
     </Card>
   );
 }
 
 export function MobileEnquiryBar({ property }: { property: Property }) {
-  const wa = whatsappLink(
+  const wa = useWhatsAppLink(
     `Hi, I'm interested in ${property.name} (${property.priceLabel}).`,
   );
 

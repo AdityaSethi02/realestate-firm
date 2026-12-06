@@ -3,10 +3,11 @@ import { notFound } from "next/navigation";
 import { PropertyImage } from "@/components/media/property-image";
 import { ButtonLink } from "@/components/ui/button";
 import { Icons } from "@/components/icons";
-import { getJournalPostBySlug, getJournalPosts, journalPosts } from "@/data/mock/journal";
+import { getJournalPostBySlug, getJournalPosts } from "@/lib/data/journal";
 
-export function generateStaticParams() {
-  return journalPosts.map((post) => ({ slug: post.slug }));
+export async function generateStaticParams() {
+  const posts = await getJournalPosts();
+  return posts.map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({
@@ -15,7 +16,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = getJournalPostBySlug(slug);
+  const post = await getJournalPostBySlug(slug);
   return { title: post ? `${post.title} | Journal` : "Journal" };
 }
 
@@ -25,10 +26,10 @@ export default async function JournalPostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = getJournalPostBySlug(slug);
+  const post = await getJournalPostBySlug(slug);
   if (!post) notFound();
 
-  const related = getJournalPosts()
+  const related = (await getJournalPosts())
     .filter((p) => p.slug !== post.slug)
     .slice(0, 3);
 

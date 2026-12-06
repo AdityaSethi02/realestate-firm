@@ -1,57 +1,10 @@
+/** Seed-only content. Runtime reads from Supabase via `src/lib/data/*`. */
 import { listingImageSets } from "@/lib/media";
+import type { Amenity, ListingStatus, Property as ListingProperty, PropertyType } from "@/types/listing";
 
-export type ListingStatus = "For Sale" | "For Rent" | "For Lease";
-
-export type PropertyType =
-  | "Apartment"
-  | "Villa"
-  | "Plot"
-  | "Commercial"
-  | "Heritage Home";
-
-export type Amenity =
-  | "Parking"
-  | "Lift"
-  | "Power backup"
-  | "Gated community"
-  | "Security"
-  | "Garden"
-  | "Balcony"
-  | "Air conditioning"
-  | "Modular kitchen"
-  | "Servant room"
-  | "Clubhouse"
-  | "Swimming pool"
-  | "Wi-Fi"
-  | "Furnished";
-
-export interface Property {
-  id: string;
-  slug: string;
-  name: string;
-  tagline: string;
-  location: string;
-  locality: string;
-  address: string;
-  type: PropertyType;
-  status: ListingStatus;
-  description: string;
-  about: string;
-  bedrooms: number;
-  bathrooms: number;
-  areaSqFt: number;
-  price: number;
-  priceLabel: string;
-  amenities: Amenity[];
-  highlights: string[];
-  featured: boolean;
-  isDemo: true;
-  /** Cover / card thumbnail */
-  coverImage: string;
-  /** Full gallery (includes cover as first item) */
-  images: string[];
-  galleryCount: number;
-}
+export type { Amenity, ListingStatus, PropertyType };
+export type Property = ListingProperty;
+export { allPropertyTypes, allListingStatuses } from "@/types/listing";
 
 function withImages(urls: readonly string[]) {
   const images = [...urls];
@@ -76,7 +29,7 @@ export const properties: Property[] = [
     description:
       "Spacious 3 BHK apartment overlooking Fateh Sagar — ideal for families seeking lake proximity and modern finishes.",
     about:
-      "Lakeview Residency sits on a quiet lane off the Fateh Sagar belt. Wide balconies, a modular kitchen, and covered parking make it a strong end-user home with solid rental demand from professionals and tourists. Title is clear; RERA-ready documentation available on request (demo listing).",
+      "Lakeview Residency sits on a quiet lane off the Fateh Sagar belt. Wide balconies, a modular kitchen, and covered parking make it a strong end-user home with solid rental demand from professionals and tourists. Title is clear; RERA-ready documentation available on request.",
     bedrooms: 3,
     bathrooms: 3,
     areaSqFt: 1850,
@@ -94,7 +47,6 @@ export const properties: Property[] = [
     ],
     highlights: ["Lake view", "Covered parking", "Ready to move"],
     featured: true,
-    isDemo: true,
     ...withImages(listingImageSets.lakeApartment),
   },
   {
@@ -110,7 +62,7 @@ export const properties: Property[] = [
     description:
       "A restored haveli with private courtyard — suited to boutique hospitality conversion or a character-filled family home.",
     about:
-      "Haveli Courtyard blends original stone arches with careful restoration. Minutes from the ghats, it attracts buyers looking for heritage character with modern bathrooms and a private courtyard. Ideal for end-use or a small boutique stay project (demo listing).",
+      "Haveli Courtyard blends original stone arches with careful restoration. Minutes from the ghats, it attracts buyers looking for heritage character with modern bathrooms and a private courtyard. Ideal for end-use or a small boutique stay project.",
     bedrooms: 4,
     bathrooms: 4,
     areaSqFt: 3200,
@@ -126,7 +78,6 @@ export const properties: Property[] = [
     ],
     highlights: ["Private courtyard", "Heritage architecture", "Ghat proximity"],
     featured: true,
-    isDemo: true,
     ...withImages(listingImageSets.heritage),
   },
   {
@@ -142,7 +93,7 @@ export const properties: Property[] = [
     description:
       "Independent 4 BHK villa with lawns and parking — quiet lakeside living outside the old-city crush.",
     about:
-      "Set along the Badi Lake corridor, this villa offers generous indoor-outdoor living, a modular kitchen, and space for extended family. Strong pick for buyers who want privacy without leaving Udaipur’s leisure belt (demo listing).",
+      "Set along the Badi Lake corridor, this villa offers generous indoor-outdoor living, a modular kitchen, and space for extended family. Strong pick for buyers who want privacy without leaving Udaipur’s leisure belt.",
     bedrooms: 4,
     bathrooms: 4,
     areaSqFt: 4200,
@@ -160,7 +111,6 @@ export const properties: Property[] = [
     ],
     highlights: ["Independent villa", "Garden lawns", "Family friendly"],
     featured: true,
-    isDemo: true,
     ...withImages(listingImageSets.villa),
   },
   {
@@ -176,7 +126,7 @@ export const properties: Property[] = [
     description:
       "Well-connected 2 BHK for professionals and small families who want city access and lower entry pricing.",
     about:
-      "Sukhadia Circle Heights is a practical city apartment with lift, parking, and walkable access to markets and offices. Clean title and ready possession (demo listing).",
+      "Sukhadia Circle Heights is a practical city apartment with lift, parking, and walkable access to markets and offices. Clean title and ready possession.",
     bedrooms: 2,
     bathrooms: 2,
     areaSqFt: 1120,
@@ -192,7 +142,6 @@ export const properties: Property[] = [
     ],
     highlights: ["Ready to move", "CBD access", "Lift"],
     featured: true,
-    isDemo: true,
     ...withImages(listingImageSets.cityApartment),
   },
   {
@@ -208,7 +157,7 @@ export const properties: Property[] = [
     description:
       "Corner residential plot with approach road access — build your home on a clear-title parcel.",
     about:
-      "Located in a developed Hiran Magri sector with utilities nearby. Suitable for a duplex or villa build. Survey and title docs available for diligence (demo listing).",
+      "Located in a developed Hiran Magri sector with utilities nearby. Suitable for a duplex or villa build. Survey and title docs available for diligence.",
     bedrooms: 0,
     bathrooms: 0,
     areaSqFt: 2400,
@@ -217,7 +166,6 @@ export const properties: Property[] = [
     amenities: ["Parking", "Gated community", "Security"],
     highlights: ["Corner plot", "Clear title", "Planned sector"],
     featured: false,
-    isDemo: true,
     ...withImages(listingImageSets.plot),
   },
   {
@@ -233,7 +181,7 @@ export const properties: Property[] = [
     description:
       "Front-facing showroom suitable for retail, auto, or brand outlets with strong arterial traffic.",
     about:
-      "Airport Road inventory with shop-front visibility and parking apron. Ideal for investors seeking commercial yield or owner-occupiers expanding retail (demo listing).",
+      "Airport Road inventory with shop-front visibility and parking apron. Ideal for investors seeking commercial yield or owner-occupiers expanding retail.",
     bedrooms: 0,
     bathrooms: 2,
     areaSqFt: 1800,
@@ -242,7 +190,6 @@ export const properties: Property[] = [
     amenities: ["Parking", "Power backup", "Security"],
     highlights: ["High visibility", "Ground floor", "Parking apron"],
     featured: false,
-    isDemo: true,
     ...withImages(listingImageSets.commercial),
   },
   {
@@ -258,7 +205,7 @@ export const properties: Property[] = [
     description:
       "Bright furnished 3 BHK available for long-term lease — family-friendly neighbourhood.",
     about:
-      "Semi-furnished to furnished setup with modular kitchen and reserved parking. Prefer family tenants on 11-month agreement (demo listing).",
+      "Semi-furnished to furnished setup with modular kitchen and reserved parking. Prefer family tenants on 11-month agreement.",
     bedrooms: 3,
     bathrooms: 2,
     areaSqFt: 1450,
@@ -276,7 +223,6 @@ export const properties: Property[] = [
     ],
     highlights: ["Furnished", "Family preferred", "Reserved parking"],
     featured: true,
-    isDemo: true,
     ...withImages(listingImageSets.rental),
   },
   {
@@ -292,7 +238,7 @@ export const properties: Property[] = [
     description:
       "Ready office suite with cabins and open work area — suitable for SMEs and back-office teams.",
     about:
-      "Plug-and-play office with power backup and parking. Flexible lease terms for growing teams (demo listing).",
+      "Plug-and-play office with power backup and parking. Flexible lease terms for growing teams.",
     bedrooms: 0,
     bathrooms: 2,
     areaSqFt: 2200,
@@ -301,7 +247,6 @@ export const properties: Property[] = [
     amenities: ["Parking", "Lift", "Power backup", "Security", "Air conditioning", "Wi-Fi", "Furnished"],
     highlights: ["Ready office", "Cabins + open bay", "Power backup"],
     featured: false,
-    isDemo: true,
     ...withImages(listingImageSets.office),
   },
   {
@@ -317,7 +262,7 @@ export const properties: Property[] = [
     description:
       "Premium apartment with partial lake glimpses — strong lifestyle and short-stay rental potential.",
     about:
-      "A polished city home close to Pichola’s tourist and dining belt. Good for end-users and investors evaluating hospitality-adjacent yield (demo listing).",
+      "A polished city home close to Pichola’s tourist and dining belt. Good for end-users and investors evaluating hospitality-adjacent yield.",
     bedrooms: 3,
     bathrooms: 3,
     areaSqFt: 1680,
@@ -334,7 +279,6 @@ export const properties: Property[] = [
     ],
     highlights: ["Premium finish", "Lake belt", "Investment potential"],
     featured: true,
-    isDemo: true,
     ...withImages(listingImageSets.lakePremium),
   },
   {
@@ -350,7 +294,7 @@ export const properties: Property[] = [
     description:
       "Gated-community villa with clubhouse access — space, security, and a quieter residential pocket.",
     about:
-      "Part of a low-density gated layout with landscaped common areas. Suited to buyers relocating for lifestyle space outside denser city wards (demo listing).",
+      "Part of a low-density gated layout with landscaped common areas. Suited to buyers relocating for lifestyle space outside denser city wards.",
     bedrooms: 4,
     bathrooms: 4,
     areaSqFt: 3800,
@@ -368,7 +312,6 @@ export const properties: Property[] = [
     ],
     highlights: ["Gated community", "Clubhouse", "4 BHK villa"],
     featured: false,
-    isDemo: true,
     ...withImages(listingImageSets.gatedVilla),
   },
 ];
@@ -384,17 +327,3 @@ export function getFeaturedProperties(): Property[] {
 export const localities = Array.from(
   new Set(properties.map((p) => p.locality)),
 ).sort();
-
-export const allPropertyTypes: PropertyType[] = [
-  "Apartment",
-  "Villa",
-  "Plot",
-  "Commercial",
-  "Heritage Home",
-];
-
-export const allListingStatuses: ListingStatus[] = [
-  "For Sale",
-  "For Rent",
-  "For Lease",
-];

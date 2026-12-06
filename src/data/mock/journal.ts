@@ -1,3 +1,4 @@
+/** Seed-only content. Runtime reads from Supabase via `src/lib/data/*`. */
 import { unsplash } from "@/lib/media";
 
 export interface JournalPost {

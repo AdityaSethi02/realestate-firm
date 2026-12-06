@@ -20,12 +20,39 @@ const manrope = Manrope({
   display: "swap",
 });
 
+const siteUrl =
+  process.env.APP_URL?.replace(/\/$/, "") || "https://tandonrealty.vercel.app";
+
+const description = `${brand.tagline} — trusted property advisors in Udaipur.`;
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: brand.name,
     template: `%s | ${brand.name}`,
   },
-  description: `${brand.tagline} — trusted property advisors in Udaipur.`,
+  description,
+  applicationName: brand.name,
+  icons: {
+    icon: [{ url: "/icon.png", type: "image/png" }, { url: "/favicon.ico" }],
+    apple: [{ url: "/apple-icon.png", type: "image/png" }],
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: siteUrl,
+    siteName: brand.name,
+    title: brand.name,
+    description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: brand.name,
+    description,
+  },
+  alternates: {
+    canonical: "/",
+  },
 };
 
 export const viewport: Viewport = {

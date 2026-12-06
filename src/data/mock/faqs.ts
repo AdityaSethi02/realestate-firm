@@ -1,9 +1,5 @@
-export interface FaqItem {
-  question: string;
-  answer: string;
-}
-
-export const faqs: FaqItem[] = [
+/** Seed-only content. Runtime reads from Supabase via `src/lib/data/*`. */
+export const faqs: { question: string; answer: string }[] = [
   {
     question: "Do you help with both new and resale properties?",
     answer:

@@ -6,14 +6,19 @@ import { brand } from "@/lib/brand";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { localities, allListingStatuses, type ListingStatus } from "@/data/mock/properties";
+import { allListingStatuses, type ListingStatus } from "@/types/listing";
 
 interface SearchWidgetProps {
   variant?: "hero" | "inline";
   className?: string;
+  localities?: string[];
 }
 
-export function SearchWidget({ variant = "hero", className }: SearchWidgetProps) {
+export function SearchWidget({
+  variant = "hero",
+  className,
+  localities = [],
+}: SearchWidgetProps) {
   const router = useRouter();
   const [locality, setLocality] = useState("All");
   const [status, setStatus] = useState<ListingStatus | "All">("For Sale");

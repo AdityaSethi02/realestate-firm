@@ -6,10 +6,11 @@ import { FaqSection } from "@/components/marketing/faq-section";
 import { PartnersStrip } from "@/components/marketing/partners-strip";
 import { Reveal } from "@/components/motion/reveal";
 import { ButtonLink } from "@/components/ui/button";
-import { getFeaturedProperties, localities } from "@/data/mock/properties";
-import { getPublishedTestimonials } from "@/data/mock/reviews";
-import { faqs } from "@/data/mock/faqs";
-import { brand, whatsappLink, whyUs } from "@/lib/brand";
+import { getFeaturedProperties, getLocalities } from "@/lib/data/properties";
+import { getPublishedTestimonials } from "@/lib/data/reviews";
+import { getFaqs } from "@/lib/data/faqs";
+import { brand, whyUs } from "@/lib/brand";
+import { getSiteContact, whatsappLinkFromContact } from "@/lib/data/settings";
 import { brandImages } from "@/lib/media";
 import { StarRating } from "@/components/property/property-meta";
 
@@ -28,9 +29,19 @@ const pillars = [
   },
 ];
 
-export default function HomePage() {
-  const featured = getFeaturedProperties().slice(0, 6);
-  const testimonials = getPublishedTestimonials().slice(0, 3);
+export default async function HomePage() {
+  const [featured, localities, testimonials, faqs, contact] = await Promise.all([
+    getFeaturedProperties(6),
+    getLocalities(),
+    getPublishedTestimonials(),
+    getFaqs("home"),
+    getSiteContact(),
+  ]);
+  const homeTestimonials = testimonials.slice(0, 3);
+  const waAdvisor = whatsappLinkFromContact(
+    contact,
+    "Hi, I'd like help finding a property in Udaipur.",
+  );
 
   return (
     <>
@@ -71,7 +82,7 @@ export default function HomePage() {
           </p>
 
           <div className="mt-10 w-full max-w-4xl text-left text-foreground">
-            <SearchWidget variant="hero" />
+            <SearchWidget variant="hero" localities={localities} />
           </div>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-accent-foreground/80">
@@ -234,7 +245,7 @@ export default function HomePage() {
             </Link>
           </div>
           <div className="mt-10 grid gap-8 md:grid-cols-3">
-            {testimonials.map((review) => (
+            {homeTestimonials.map((review) => (
               <div key={review.id} className="border-t border-secondary-foreground/20 pt-6">
                 <StarRating rating={review.rating} />
                 <p className="mt-4 text-sm leading-relaxed text-secondary-foreground">
@@ -265,7 +276,7 @@ export default function HomePage() {
               Book consultation
             </ButtonLink>
             <ButtonLink
-              href={whatsappLink("Hi, I'd like help finding a property in Udaipur.")}
+              href={waAdvisor}
               variant="inverse"
               size="lg"
               target="_blank"

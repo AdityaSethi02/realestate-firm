@@ -3,36 +3,35 @@ import { notFound } from "next/navigation";
 import { PropertyGallery } from "@/components/property/property-gallery";
 import { PropertyAmenities } from "@/components/property/property-amenities";
 import { EnquiryCard, MobileEnquiryBar } from "@/components/property/enquiry-card";
-import { PropertyImage } from "@/components/media/property-image";
 import { PropertyActions } from "@/components/property/property-actions";
 import { PropertyMeta, StatusBadge, StarRating } from "@/components/property/property-meta";
-import { getPropertyBySlug } from "@/data/mock/properties";
-import { getReviewsByPropertyId } from "@/data/mock/reviews";
-import { brandImages } from "@/lib/media";
+import { getPropertyBySlug, listPublishedProperties } from "@/lib/data/properties";
+import { getReviewsByPropertyId } from "@/lib/data/reviews";
 import { Icons } from "@/components/icons";
+import { brand } from "@/lib/brand";
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams() {
-  const { properties } = await import("@/data/mock/properties");
+  const properties = await listPublishedProperties();
   return properties.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
-  const property = getPropertyBySlug(slug);
+  const property = await getPropertyBySlug(slug);
   if (!property) return { title: "Property not found" };
   return { title: property.name, description: property.description };
 }
 
 export default async function PropertyDetailPage({ params }: Props) {
   const { slug } = await params;
-  const property = getPropertyBySlug(slug);
+  const property = await getPropertyBySlug(slug);
   if (!property) notFound();
 
-  const reviews = getReviewsByPropertyId(property.id);
+  const reviews = await getReviewsByPropertyId(property.id);
 
   return (
     <div className="pb-24 lg:pb-12">
@@ -125,9 +124,40 @@ export default async function PropertyDetailPage({ params }: Props) {
           <section>
             <h2 className="font-serif text-xl">Location</h2>
             <p className="mt-2 text-sm text-muted">{property.address}</p>
-            <div className="mt-4 aspect-[16/9] overflow-hidden rounded-xl">
-              <PropertyImage src={brandImages.map} alt={`Map near ${property.locality}`} className="rounded-xl" />
-            </div>
+            {(() => {
+              const mapsLink =
+                property.mapUrl ||
+                (property.mapLat != null && property.mapLng != null
+                  ? `https://www.google.com/maps?q=${property.mapLat},${property.mapLng}`
+                  : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(property.address || property.location)}`);
+              const embedSrc =
+                property.mapLat != null && property.mapLng != null
+                  ? `https://maps.google.com/maps?q=${property.mapLat},${property.mapLng}&z=15&output=embed`
+                  : property.mapUrl?.includes("/maps/embed")
+                    ? property.mapUrl
+                    : `https://maps.google.com/maps?q=${encodeURIComponent(property.address || property.location)}&z=15&output=embed`;
+              return (
+                <>
+                  <div className="mt-4 overflow-hidden rounded-xl ring-1 ring-border">
+                    <iframe
+                      title={`Map near ${property.locality}`}
+                      src={embedSrc}
+                      className="aspect-[16/9] w-full border-0"
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                    />
+                  </div>
+                  <a
+                    href={mapsLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 inline-flex text-sm font-medium text-accent hover:underline"
+                  >
+                    Open in Google Maps
+                  </a>
+                </>
+              );
+            })()}
           </section>
 
           {reviews.length > 0 && (
@@ -138,6 +168,14 @@ export default async function PropertyDetailPage({ params }: Props) {
                   <div key={review.id} className="border-b border-border pb-6 last:border-0">
                     <StarRating rating={review.rating} />
                     <p className="mt-3 text-sm leading-relaxed">{review.comment}</p>
+                    {review.response ? (
+                      <div className="mt-3 rounded-lg bg-accent-light/60 px-4 py-3 text-sm text-muted">
+                        <p className="text-xs font-medium uppercase tracking-wider text-accent">
+                          Response from {brand.name}
+                        </p>
+                        <p className="mt-1 leading-relaxed">{review.response}</p>
+                      </div>
+                    ) : null}
                     <p className="mt-2 text-sm text-muted">
                       — {review.guestName}
                       <span className="text-xs"> · {review.role}</span>

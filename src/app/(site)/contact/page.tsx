@@ -6,15 +6,67 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
-import { PropertyImage } from "@/components/media/property-image";
 import { Icons } from "@/components/icons";
-import { brand, enquiryInterests, whatsappLink } from "@/lib/brand";
-import { brandImages } from "@/lib/media";
+import { TurnstileField, isTurnstileEnabled } from "@/components/spam/turnstile-field";
+import {
+  useSiteContact,
+  useWhatsAppLink,
+} from "@/components/providers/site-contact-provider";
+import { enquiryInterests } from "@/lib/brand";
 import { useToast } from "@/components/providers/toast-provider";
 
 export default function ContactPage() {
   const { showToast } = useToast();
+  const contact = useSiteContact();
+  const wa = useWhatsAppLink();
+  const waConsult = useWhatsAppLink("Hi, I'd like a consultation about a property.");
   const [interest, setInterest] = useState<string>(enquiryInterests[0].value);
+  const [busy, setBusy] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const mapsEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(contact.address)}&z=15&output=embed`;
+  const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.address)}`;
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (isTurnstileEnabled() && !turnstileToken) {
+      showToast("Please complete the spam check", "error");
+      return;
+    }
+    setBusy(true);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+
+    try {
+      const res = await fetch("/api/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "CONSULTATION",
+          name: String(fd.get("name") || ""),
+          phone: String(fd.get("phone") || ""),
+          email: String(fd.get("email") || "") || null,
+          interest,
+          budget: String(fd.get("budget") || "") || null,
+          locality: String(fd.get("locality") || "") || null,
+          message: String(fd.get("message") || "") || null,
+          website: String(fd.get("website") || ""),
+          turnstileToken,
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Failed to submit");
+      }
+      showToast("Consultation request received. We'll be in touch soon.", "success");
+      form.reset();
+      setInterest(enquiryInterests[0].value);
+      setTurnstileToken(null);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Something went wrong", "error");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <div className="section-padding">
@@ -33,8 +85,8 @@ export default function ContactPage() {
                 <div>
                   <dt className="text-muted">Email</dt>
                   <dd className="mt-1 font-medium">
-                    <a href={`mailto:${brand.contact.email}`} className="hover:text-accent">
-                      {brand.contact.email}
+                    <a href={`mailto:${contact.email}`} className="hover:text-accent">
+                      {contact.email}
                     </a>
                   </dd>
                 </div>
@@ -42,10 +94,10 @@ export default function ContactPage() {
                   <dt className="text-muted">Phone</dt>
                   <dd className="mt-1 font-medium">
                     <a
-                      href={`tel:${brand.contact.phone.replace(/\s/g, "")}`}
+                      href={`tel:${contact.phone.replace(/\s/g, "")}`}
                       className="hover:text-accent"
                     >
-                      {brand.contact.phone}
+                      {contact.phone}
                     </a>
                   </dd>
                 </div>
@@ -53,7 +105,7 @@ export default function ContactPage() {
                   <dt className="text-muted">WhatsApp</dt>
                   <dd className="mt-1">
                     <a
-                      href={whatsappLink()}
+                      href={wa}
                       className="font-medium text-accent hover:underline"
                       target="_blank"
                       rel="noopener noreferrer"
@@ -64,16 +116,16 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <dt className="text-muted">Office</dt>
-                  <dd className="mt-1 font-medium">{brand.contact.address}</dd>
+                  <dd className="mt-1 font-medium">{contact.address}</dd>
                 </div>
                 <div>
                   <dt className="text-muted">Hours</dt>
-                  <dd className="mt-1 font-medium">{brand.contact.hours}</dd>
+                  <dd className="mt-1 font-medium">{contact.hours}</dd>
                 </div>
               </dl>
               <div className="mt-6 flex flex-wrap gap-2">
                 <ButtonLink
-                  href={whatsappLink("Hi, I'd like a consultation about a property.")}
+                  href={waConsult}
                   size="sm"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -81,7 +133,7 @@ export default function ContactPage() {
                   WhatsApp
                 </ButtonLink>
                 <ButtonLink
-                  href={`tel:${brand.contact.phone.replace(/\s/g, "")}`}
+                  href={`tel:${contact.phone.replace(/\s/g, "")}`}
                   variant="outline"
                   size="sm"
                 >
@@ -90,7 +142,7 @@ export default function ContactPage() {
               </div>
               <div className="mt-6 flex items-center gap-2 border-t border-border pt-5">
                 <a
-                  href={brand.social.instagram}
+                  href={contact.social.instagram}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:bg-background hover:text-foreground"
@@ -99,7 +151,7 @@ export default function ContactPage() {
                   <Icons.Instagram className="h-5 w-5" />
                 </a>
                 <a
-                  href={brand.social.facebook}
+                  href={contact.social.facebook}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:bg-background hover:text-foreground"
@@ -108,7 +160,7 @@ export default function ContactPage() {
                   <Icons.Facebook className="h-5 w-5" />
                 </a>
                 <a
-                  href={brand.social.youtube}
+                  href={contact.social.youtube}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:bg-background hover:text-foreground"
@@ -119,23 +171,31 @@ export default function ContactPage() {
               </div>
             </Card>
 
-            <div className="aspect-[16/9] overflow-hidden rounded-xl">
-              <PropertyImage src={brandImages.map} alt="Office location map" className="rounded-xl" />
+            <div className="overflow-hidden rounded-xl ring-1 ring-border">
+              <iframe
+                title="Office location"
+                src={mapsEmbed}
+                className="aspect-[16/9] w-full border-0"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+              <a
+                href={mapsLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block bg-surface px-4 py-2 text-sm font-medium text-accent hover:underline"
+              >
+                Open in Google Maps
+              </a>
             </div>
           </div>
 
           <Card>
             <h2 className="font-serif text-xl">Request a callback</h2>
-            <form
-              className="mt-6 space-y-4"
-              onSubmit={(e) => {
-                e.preventDefault();
-                showToast("Consultation request received (demo)!", "success");
-              }}
-            >
-              <Input label="Name" placeholder="Your name" required />
-              <Input label="Phone" type="tel" placeholder="+91" required />
-              <Input label="Email" type="email" placeholder="you@example.com" />
+            <form className="mt-6 space-y-4" onSubmit={onSubmit}>
+              <Input name="name" label="Name" placeholder="Your name" required />
+              <Input name="phone" label="Phone" type="tel" placeholder="+91" required />
+              <Input name="email" label="Email" type="email" placeholder="you@example.com" />
               <div>
                 <p className="mb-1.5 text-sm font-medium">I&apos;m interested in</p>
                 <Select
@@ -150,15 +210,29 @@ export default function ContactPage() {
                   }))}
                 />
               </div>
-              <Input label="Budget / expected price" placeholder="e.g. ₹1.5 Cr or ₹30,000/mo" />
-              <Input label="Preferred locality" placeholder="e.g. Fateh Sagar, Old City" />
+              <Input
+                name="budget"
+                label="Budget / expected price"
+                placeholder="e.g. ₹1.5 Cr or ₹30,000/mo"
+              />
+              <Input
+                name="locality"
+                label="Preferred locality"
+                placeholder="e.g. Fateh Sagar, Old City"
+              />
               <Textarea
+                name="message"
                 label="Message"
                 placeholder="Configuration, timeline, or any specifics"
                 rows={4}
               />
-              <Button type="submit" fullWidth>
-                Book consultation
+              <div className="absolute -left-[9999px] opacity-0" aria-hidden>
+                <label htmlFor="website">Website</label>
+                <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+              </div>
+              <TurnstileField onToken={setTurnstileToken} />
+              <Button type="submit" fullWidth disabled={busy}>
+                {busy ? "Sending…" : "Book consultation"}
               </Button>
             </form>
           </Card>

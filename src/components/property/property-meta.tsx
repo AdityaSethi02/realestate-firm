@@ -1,6 +1,6 @@
 import { Icons } from "@/components/icons";
 import { cn } from "@/lib/utils";
-import type { ListingStatus } from "@/data/mock/properties";
+import type { ListingStatus } from "@/types/listing";
 
 export function StarRating({
   rating,

@@ -1,9 +1,17 @@
 import { SiteShell } from "@/components/layout/site-shell";
+import { SiteContactProvider } from "@/components/providers/site-contact-provider";
+import { getSiteContact } from "@/lib/data/settings";
 
-export default function SiteLayout({
+export default async function SiteLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <SiteShell>{children}</SiteShell>;
+  const contact = await getSiteContact();
+
+  return (
+    <SiteContactProvider contact={contact}>
+      <SiteShell>{children}</SiteShell>
+    </SiteContactProvider>
+  );
 }

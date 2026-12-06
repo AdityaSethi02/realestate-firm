@@ -9,19 +9,25 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { Icons } from "@/components/icons";
 import {
-  properties,
-  localities,
   allPropertyTypes,
   allListingStatuses,
+  type Property,
   type PropertyType,
   type ListingStatus,
-} from "@/data/mock/properties";
+} from "@/types/listing";
 import { Select } from "@/components/ui/select";
+import { SaveSearchButton } from "@/components/search/save-search-button";
 import { formatCurrency, cn } from "@/lib/utils";
 
 type Intent = "All" | "For Sale" | "For Rent" | "For Lease";
 
-export function PropertiesContent() {
+export function PropertiesContent({
+  properties,
+  localities,
+}: {
+  properties: Property[];
+  localities: string[];
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -61,7 +67,7 @@ export function PropertiesContent() {
         if (locality !== "All" && p.locality !== locality) return false;
         return true;
       }),
-    [maxPrice, minBedrooms, intent, types, locality],
+    [properties, maxPrice, minBedrooms, intent, types, locality],
   );
 
   const reset = () => {
@@ -93,14 +99,29 @@ export function PropertiesContent() {
               Find homes, villas, plots and commercial spaces in Udaipur.
             </p>
           </div>
-          <Button
-            variant="outline"
-            onClick={() => setFiltersOpen(true)}
-            className="shrink-0 lg:hidden"
-          >
-            <Icons.Filter className="h-4 w-4" />
-            More filters
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <SaveSearchButton
+              locality={locality}
+              intent={intent}
+              minBedrooms={minBedrooms}
+              maxPrice={maxPrice}
+              types={types}
+            />
+            <Link
+              href="/account/searches"
+              className="text-sm text-muted underline-offset-2 hover:text-foreground hover:underline"
+            >
+              My searches
+            </Link>
+            <Button
+              variant="outline"
+              onClick={() => setFiltersOpen(true)}
+              className="shrink-0 lg:hidden"
+            >
+              <Icons.Filter className="h-4 w-4" />
+              More filters
+            </Button>
+          </div>
         </div>
 
         <div className="chip-scroll">

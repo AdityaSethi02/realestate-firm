@@ -1,3 +1,4 @@
+/** Seed-only content. Runtime reads from Supabase via `src/lib/data/*`. */
 export interface Review {
   id: string;
   propertyId?: string;

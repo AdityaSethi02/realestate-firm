@@ -6,7 +6,7 @@ import { PropertyImage } from "@/components/media/property-image";
 import { PropertyMeta, StatusBadge } from "@/components/property/property-meta";
 import { Card } from "@/components/ui/card";
 import { Icons } from "@/components/icons";
-import type { Property } from "@/data/mock/properties";
+import type { Property } from "@/types/listing";
 import { cn } from "@/lib/utils";
 
 interface PropertyCardProps {
