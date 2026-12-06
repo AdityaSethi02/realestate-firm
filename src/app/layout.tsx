@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { CSSProperties } from "react";
 import { Fraunces, Manrope } from "next/font/google";
+import { Analytics } from "@vercel/analytics/react";
 import { FavoritesProvider } from "@/components/providers/favorites-provider";
 import { ToastProvider } from "@/components/providers/toast-provider";
 import { ToastContainer } from "@/components/feedback/toast-container";
@@ -81,6 +82,7 @@ export default function RootLayout({
             <ToastContainer />
           </ToastProvider>
         </FavoritesProvider>
+        <Analytics />
       </body>
     </html>
   );
