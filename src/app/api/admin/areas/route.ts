@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { handleApiError, parseJson } from "@/lib/admin-api";
 import { areaSchema } from "@/lib/admin-schemas";
+import { revalidatePublicSite } from "@/lib/revalidate-site";
 
 export async function GET() {
   try {
@@ -23,6 +24,7 @@ export async function POST(request: Request) {
     const result = await parseJson(request, areaSchema, "area");
     if (!result.ok) return result.response;
     const area = await prisma.area.create({ data: result.data });
+    revalidatePublicSite([`/areas/${area.slug}`]);
     return NextResponse.json({ area }, { status: 201 });
   } catch (error) {
     return handleApiError(error, "create area");

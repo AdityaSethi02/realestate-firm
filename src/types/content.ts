@@ -50,3 +50,47 @@ export interface SiteContact {
     youtube: string;
   };
 }
+
+export interface ContentBlock {
+  title: string;
+  desc: string;
+}
+
+export interface EnquiryInterest {
+  value: string;
+  label: string;
+}
+
+export interface SiteContent {
+  name: string;
+  tagline: string;
+  location: string;
+  founder: {
+    name: string;
+    title: string;
+    experienceYears: number;
+    clientsServed: number;
+    bio: string;
+    photoUrl: string;
+  };
+  aboutIntro: string;
+  aboutLocationBlurb: string;
+  vision: string;
+  mission: string;
+  stats: {
+    years: number;
+    clients: number;
+    localities: number;
+    listings: number;
+  };
+  partners: string[];
+  whyUs: ContentBlock[];
+  pillars: ContentBlock[];
+  enquiryInterests: EnquiryInterest[];
+  images: {
+    hero: string;
+    about: string;
+    city: string;
+  };
+  contact: SiteContact;
+}

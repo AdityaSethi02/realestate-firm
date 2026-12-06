@@ -197,7 +197,7 @@ export function PropertiesContent({
 
       <Drawer
         open={filtersOpen}
-        onClose={() => setFiltersOpen(false)}
+        onCloseAction={() => setFiltersOpen(false)}
         title="Filters"
         fullWidth
       >

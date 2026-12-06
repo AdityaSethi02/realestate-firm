@@ -1,17 +1,18 @@
-import { brand } from "@/lib/brand";
-import { getSiteContact } from "@/lib/data/settings";
+import { getSiteContent } from "@/lib/data/settings";
 
 export const metadata = { title: "Terms of Service" };
 
 export default async function TermsPage() {
-  const contact = await getSiteContact();
+  const site = await getSiteContent();
+  const contact = site.contact;
+  const city = site.location.split(",")[0]?.trim() || site.location;
 
   return (
     <div className="section-padding">
       <div className="container-page max-w-3xl">
         <h1 className="font-serif text-3xl sm:text-4xl">Terms of Service</h1>
         <p className="mt-4 text-muted">
-          By using the {brand.name} website and related enquiry channels, you agree to these
+          By using the {site.name} website and related enquiry channels, you agree to these
           terms.
         </p>
 
@@ -19,8 +20,8 @@ export default async function TermsPage() {
           <section>
             <h2 className="font-serif text-xl">Services</h2>
             <p className="mt-3 text-muted">
-              {brand.name} provides property advisory and brokerage-related services in and around
-              Udaipur. Listings, prices, availability, and descriptions are indicative and may
+              {site.name} provides property advisory and brokerage-related services in and around{" "}
+              {city}. Listings, prices, availability, and descriptions are indicative and may
               change. Final terms are confirmed in writing between the parties to a transaction.
             </p>
           </section>

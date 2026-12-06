@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { SignOutButton } from "@/components/admin/sign-out-button";
 import { getCurrentProfile } from "@/lib/auth";
-import { brand } from "@/lib/brand";
+import { getSiteContent } from "@/lib/data/settings";
 
 export const metadata = {
   title: "Admin",
@@ -18,12 +18,14 @@ export default async function AdminLayout({
   if (!profile) redirect("/login?next=/admin");
   if (profile.role !== "ADMIN") redirect("/");
 
+  const site = await getSiteContent();
+
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground md:flex-row">
       <aside className="border-b border-border bg-surface md:min-h-screen md:w-56 md:shrink-0 md:border-b-0 md:border-r">
         <div className="flex items-center justify-between gap-3 px-4 py-3 md:flex-col md:items-stretch md:gap-4 md:py-5">
           <div>
-            <p className="font-serif text-lg leading-tight">{brand.name}</p>
+            <p className="font-serif text-lg leading-tight">{site.name}</p>
             <p className="text-xs uppercase tracking-wider text-muted-foreground">
               Admin
             </p>

@@ -2,13 +2,14 @@ import Link from "next/link";
 import { PropertyImage } from "@/components/media/property-image";
 import { ButtonLink } from "@/components/ui/button";
 import { getListingCountForArea, listAreas } from "@/lib/data/areas";
-import { brand } from "@/lib/brand";
+import { getSiteContent } from "@/lib/data/settings";
 import { Icons } from "@/components/icons";
 
 export const metadata = { title: "Areas" };
 
 export default async function AreasPage() {
-  const areas = await listAreas();
+  const [areas, site] = await Promise.all([listAreas(), getSiteContent()]);
+  const city = site.location.split(",")[0]?.trim() || site.location;
 
   const withCounts = await Promise.all(
     areas.map(async (area) => ({
@@ -20,10 +21,10 @@ export default async function AreasPage() {
   return (
     <div className="section-padding">
       <div className="container-page">
-        <h1 className="font-serif text-3xl sm:text-4xl">Explore Udaipur, area by area</h1>
+        <h1 className="font-serif text-3xl sm:text-4xl">Explore {city}, area by area</h1>
         <p className="mt-3 max-w-2xl text-muted">
           From the lake belt to emerging gated corridors — find the neighbourhood that fits how
-          you live, invest or lease. {brand.name} covers the pockets buyers ask for most.
+          you live, invest or lease. {site.name} covers the pockets buyers ask for most.
         </p>
 
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

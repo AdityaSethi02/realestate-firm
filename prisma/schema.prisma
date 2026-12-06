@@ -211,6 +211,7 @@ model Service {
 
 model SiteSettings {
   id        String   @id @default("default")
+  // Contact
   email     String
   phone     String
   whatsapp  String
@@ -219,6 +220,35 @@ model SiteSettings {
   instagram String?
   facebook  String?
   youtube   String?
+  // Brand
+  name      String   @default("Tandon Realty")
+  tagline   String   @default("Buy · Sell · Rent in Udaipur")
+  location  String   @default("Udaipur, Rajasthan, India")
+  // Founder / about
+  founderName            String @default("Rajesh Mehta")
+  founderTitle           String @default("Founder & Principal Advisor")
+  founderExperienceYears Int    @default(18)
+  founderClientsServed   Int    @default(2500)
+  founderBio             String @default("")
+  founderPhotoUrl        String @default("")
+  aboutIntro             String @default("")
+  aboutLocationBlurb     String @default("")
+  vision                 String @default("")
+  mission                String @default("")
+  // Stats
+  statsYears      Int @default(18)
+  statsClients    Int @default(2500)
+  statsLocalities Int @default(12)
+  statsListings   Int @default(40)
+  // Structured marketing content (JSON) — defaults allow db push on existing rows
+  partners          Json @default("[]")
+  whyUs             Json @default("[]")
+  pillars           Json @default("[]")
+  enquiryInterests  Json @default("[]")
+  // Marketing images
+  imageHero  String @default("")
+  imageAbout String @default("")
+  imageCity  String @default("")
   updatedAt DateTime @updatedAt
 }
 

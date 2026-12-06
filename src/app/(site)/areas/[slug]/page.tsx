@@ -9,8 +9,7 @@ import {
   getPropertiesForArea,
   listAreas,
 } from "@/lib/data/areas";
-import { brand } from "@/lib/brand";
-import { getSiteContact, whatsappLinkFromContact } from "@/lib/data/settings";
+import { getSiteContent, whatsappLinkFromContact } from "@/lib/data/settings";
 
 export async function generateStaticParams() {
   const areas = await listAreas();
@@ -36,12 +35,12 @@ export default async function AreaDetailPage({
   const area = await getAreaBySlug(slug);
   if (!area) notFound();
 
-  const [listings, contact] = await Promise.all([
+  const [listings, site] = await Promise.all([
     getPropertiesForArea(area.name),
-    getSiteContact(),
+    getSiteContent(),
   ]);
   const wa = whatsappLinkFromContact(
-    contact,
+    site.contact,
     `Hi, I'm interested in properties in ${area.name}.`,
   );
 
@@ -87,7 +86,7 @@ export default async function AreaDetailPage({
           <div className="rounded-xl border border-border bg-surface p-6">
             <h3 className="font-serif text-xl">Looking here?</h3>
             <p className="mt-2 text-sm text-muted">
-              Tell {brand.name} your budget and timeline — we&apos;ll shortlist options in{" "}
+              Tell {site.name} your budget and timeline — we&apos;ll shortlist options in{" "}
               {area.name}.
             </p>
             <div className="mt-6 flex flex-col gap-2">

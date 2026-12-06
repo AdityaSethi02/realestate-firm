@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { handleApiError, parseJson } from "@/lib/admin-api";
 import { serviceSchema } from "@/lib/admin-schemas";
+import { revalidatePublicSite } from "@/lib/revalidate-site";
 
 export async function GET() {
   try {
@@ -22,6 +23,7 @@ export async function POST(request: Request) {
     const result = await parseJson(request, serviceSchema, "service");
     if (!result.ok) return result.response;
     const service = await prisma.service.create({ data: result.data });
+    revalidatePublicSite(["/services"]);
     return NextResponse.json({ service }, { status: 201 });
   } catch (error) {
     return handleApiError(error, "create service");

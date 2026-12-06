@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { handleApiError, parseJson } from "@/lib/admin-api";
 import { journalUpdateSchema } from "@/lib/admin-schemas";
+import { revalidatePublicSite } from "@/lib/revalidate-site";
 import { deleteRemovedStorageUrls, deleteStorageUrls } from "@/lib/storage";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -33,6 +34,7 @@ export async function PATCH(request: Request, context: Ctx) {
     if (result.data.image !== undefined) {
       await deleteRemovedStorageUrls([previous?.image], [post.image]);
     }
+    revalidatePublicSite([`/journal/${post.slug}`]);
     return NextResponse.json({ post });
   } catch (error) {
     return handleApiError(error, "update journal post");
@@ -45,10 +47,11 @@ export async function DELETE(_request: Request, context: Ctx) {
     const { id } = await context.params;
     const post = await prisma.journalPost.findUnique({
       where: { id },
-      select: { image: true },
+      select: { image: true, slug: true },
     });
     await prisma.journalPost.delete({ where: { id } });
     await deleteStorageUrls([post?.image]);
+    revalidatePublicSite(post?.slug ? [`/journal/${post.slug}`] : []);
     return NextResponse.json({ ok: true });
   } catch (error) {
     return handleApiError(error, "delete journal post");

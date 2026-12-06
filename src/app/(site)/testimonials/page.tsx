@@ -1,25 +1,25 @@
 import { StarRating } from "@/components/property/property-meta";
 import { ButtonLink } from "@/components/ui/button";
 import { getPublishedTestimonials } from "@/lib/data/reviews";
-import { brand } from "@/lib/brand";
-import { getSiteContact, whatsappLinkFromContact } from "@/lib/data/settings";
+import { getSiteContent, whatsappLinkFromContact } from "@/lib/data/settings";
 
 export const metadata = { title: "Testimonials" };
 
 export default async function TestimonialsPage() {
-  const [testimonials, contact] = await Promise.all([
+  const [testimonials, site] = await Promise.all([
     getPublishedTestimonials(),
-    getSiteContact(),
+    getSiteContent(),
   ]);
-  const wa = whatsappLinkFromContact(contact);
+  const city = site.location.split(",")[0]?.trim() || site.location;
+  const wa = whatsappLinkFromContact(site.contact);
 
   return (
     <div className="section-padding">
       <div className="container-page">
         <h1 className="font-serif text-3xl sm:text-4xl">Client stories</h1>
         <p className="mt-3 max-w-2xl text-muted">
-          What buyers, sellers, tenants and investors say about working with {brand.name} in
-          Udaipur.
+          What buyers, sellers, tenants and investors say about working with {site.name} in{" "}
+          {city}.
         </p>
 
         <div className="mt-12 grid gap-8 md:grid-cols-2">
@@ -32,7 +32,7 @@ export default async function TestimonialsPage() {
               {review.response ? (
                 <div className="mt-4 rounded-lg bg-accent-light/60 px-4 py-3 text-sm text-muted">
                   <p className="text-xs font-medium uppercase tracking-wider text-accent">
-                    Response from {brand.name}
+                    Response from {site.name}
                   </p>
                   <p className="mt-1 leading-relaxed">{review.response}</p>
                 </div>

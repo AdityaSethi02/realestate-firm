@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { handleApiError, parseJson } from "@/lib/admin-api";
 import { areaUpdateSchema } from "@/lib/admin-schemas";
+import { revalidatePublicSite } from "@/lib/revalidate-site";
 import { deleteRemovedStorageUrls, deleteStorageUrls } from "@/lib/storage";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -33,6 +34,7 @@ export async function PATCH(request: Request, context: Ctx) {
     if (result.data.image !== undefined) {
       await deleteRemovedStorageUrls([previous?.image], [area.image]);
     }
+    revalidatePublicSite([`/areas/${area.slug}`]);
     return NextResponse.json({ area });
   } catch (error) {
     return handleApiError(error, "update area");
@@ -52,10 +54,11 @@ export async function DELETE(_request: Request, context: Ctx) {
     }
     const area = await prisma.area.findUnique({
       where: { id },
-      select: { image: true },
+      select: { image: true, slug: true },
     });
     await prisma.area.delete({ where: { id } });
     await deleteStorageUrls([area?.image]);
+    revalidatePublicSite(area?.slug ? [`/areas/${area.slug}`] : []);
     return NextResponse.json({ ok: true });
   } catch (error) {
     return handleApiError(error, "delete area");

@@ -7,7 +7,7 @@ import { properties as mockProperties } from "../src/data/mock/properties";
 import { journalPosts } from "../src/data/mock/journal";
 import { faqs } from "../src/data/mock/faqs";
 import { reviews } from "../src/data/mock/reviews";
-import { brand } from "../src/lib/brand";
+import { siteSettingsCreateFromSeed } from "../src/lib/data/settings";
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
@@ -257,20 +257,37 @@ async function main() {
   }
 
   console.log("Seeding site settings…");
+  const settingsData = siteSettingsCreateFromSeed();
   await prisma.siteSettings.upsert({
     where: { id: "default" },
-    create: {
-      id: "default",
-      email: brand.contact.email,
-      phone: brand.contact.phone,
-      whatsapp: brand.contact.whatsapp,
-      address: brand.contact.address,
-      hours: brand.contact.hours,
-      instagram: brand.social.instagram,
-      facebook: brand.social.facebook,
-      youtube: brand.social.youtube,
+    create: settingsData,
+    update: {
+      // Fill newly added CMS fields if this row already existed from an older seed.
+      name: settingsData.name,
+      tagline: settingsData.tagline,
+      location: settingsData.location,
+      founderName: settingsData.founderName,
+      founderTitle: settingsData.founderTitle,
+      founderExperienceYears: settingsData.founderExperienceYears,
+      founderClientsServed: settingsData.founderClientsServed,
+      founderBio: settingsData.founderBio,
+      founderPhotoUrl: settingsData.founderPhotoUrl,
+      aboutIntro: settingsData.aboutIntro,
+      aboutLocationBlurb: settingsData.aboutLocationBlurb,
+      vision: settingsData.vision,
+      mission: settingsData.mission,
+      statsYears: settingsData.statsYears,
+      statsClients: settingsData.statsClients,
+      statsLocalities: settingsData.statsLocalities,
+      statsListings: settingsData.statsListings,
+      partners: settingsData.partners,
+      whyUs: settingsData.whyUs,
+      pillars: settingsData.pillars,
+      enquiryInterests: settingsData.enquiryInterests,
+      imageHero: settingsData.imageHero,
+      imageAbout: settingsData.imageAbout,
+      imageCity: settingsData.imageCity,
     },
-    update: {},
   });
 
   console.log("Seed complete.");

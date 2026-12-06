@@ -2,10 +2,15 @@
 
 import Link from "next/link";
 import { CompanyLogo, Icons } from "@/components/icons";
-import { useSiteContact, useWhatsAppLink } from "@/components/providers/site-contact-provider";
-import { brand, navigation } from "@/lib/brand";
+import {
+  useSiteContact,
+  useSiteContent,
+  useWhatsAppLink,
+} from "@/components/providers/site-contact-provider";
+import { navigation } from "@/lib/brand";
 
 export function Footer() {
+  const site = useSiteContent();
   const contact = useSiteContact();
   const wa = useWhatsAppLink();
 
@@ -14,11 +19,12 @@ export function Footer() {
       <div className="container-page section-padding pb-8">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="sm:col-span-2 lg:col-span-1">
-            <Link href="/" className="inline-block" aria-label={`${brand.name} home`}>
+            <Link href="/" className="inline-block" aria-label={`${site.name} home`}>
               <CompanyLogo className="h-16 w-auto brightness-0 invert" />
             </Link>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-footer-muted">
-              {brand.tagline}. Local advice for buying, selling and renting property in Udaipur.
+              {site.tagline}. Local advice for buying, selling and renting property in{" "}
+              {site.location.split(",")[0]?.trim() || site.location}.
             </p>
             <p className="mt-4 text-sm text-footer-muted">{contact.address}</p>
             <p className="mt-1 text-sm text-footer-muted">{contact.hours}</p>
@@ -147,7 +153,7 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-footer-border pt-8 sm:flex-row">
           <p className="text-xs text-footer-muted">
-            © {new Date().getFullYear()} {brand.name}. All rights reserved.
+            © {new Date().getFullYear()} {site.name}. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             {navigation.legal.map((item) => (

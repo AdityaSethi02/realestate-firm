@@ -1,18 +1,19 @@
-import { brand } from "@/lib/brand";
-import { getSiteContact } from "@/lib/data/settings";
+import { getSiteContent } from "@/lib/data/settings";
 
 export const metadata = { title: "Privacy Policy" };
 
 export default async function PrivacyPage() {
-  const contact = await getSiteContact();
+  const site = await getSiteContent();
+  const contact = site.contact;
+  const city = site.location.split(",")[0]?.trim() || site.location;
 
   return (
     <div className="section-padding">
       <div className="container-page prose-site max-w-3xl">
         <h1 className="font-serif text-3xl sm:text-4xl">Privacy Policy</h1>
         <p className="mt-4 text-muted">
-          This policy explains how {brand.name} collects and uses information when you use our
-          website or contact us about property services in Udaipur.
+          This policy explains how {site.name} collects and uses information when you use our
+          website or contact us about property services in {city}.
         </p>
 
         <div className="mt-10 space-y-8 text-sm leading-relaxed text-foreground">

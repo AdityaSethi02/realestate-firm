@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { AuthError, requireAdmin } from "@/lib/auth";
 import { listAllPropertiesAdmin } from "@/lib/data/properties";
 import { listingStatusToDb, propertyTypeToDb } from "@/lib/mappers";
+import { revalidatePublicSite } from "@/lib/revalidate-site";
 import { allAmenities, allListingStatuses, allPropertyTypes } from "@/types/listing";
 
 const propertySchema = z.object({
@@ -100,6 +101,7 @@ export async function POST(request: Request) {
       include: { images: true, area: { select: { name: true } } },
     });
 
+    revalidatePublicSite([`/properties/${property.slug}`]);
     return NextResponse.json({ property }, { status: 201 });
   } catch (error) {
     if (error instanceof AuthError) {

@@ -1,24 +1,20 @@
 import { PropertyImage } from "@/components/media/property-image";
 import { ButtonLink } from "@/components/ui/button";
-import { brand } from "@/lib/brand";
-import { getSiteContact, whatsappLinkFromContact } from "@/lib/data/settings";
-import { brandImages } from "@/lib/media";
+import { getSiteContent, whatsappLinkFromContact } from "@/lib/data/settings";
 
 export const metadata = { title: "About" };
 
 export default async function AboutPage() {
-  const contact = await getSiteContact();
-  const wa = whatsappLinkFromContact(contact);
+  const site = await getSiteContent();
+  const wa = whatsappLinkFromContact(site.contact);
+  const city = site.location.split(",")[0]?.trim() || site.location;
 
   return (
     <div>
       <section className="section-padding bg-accent-light/20">
         <div className="container-page max-w-3xl text-center">
-          <h1 className="font-serif text-4xl sm:text-5xl">About {brand.name}</h1>
-          <p className="mt-6 text-lg leading-relaxed text-muted">
-            We are a Udaipur real-estate firm helping families, investors and tenants buy,
-            sell, rent and lease with clarity — not marketplace noise.
-          </p>
+          <h1 className="font-serif text-4xl sm:text-5xl">About {site.name}</h1>
+          <p className="mt-6 text-lg leading-relaxed text-muted">{site.aboutIntro}</p>
         </div>
       </section>
 
@@ -26,8 +22,8 @@ export default async function AboutPage() {
         <div className="container-page grid items-center gap-12 lg:grid-cols-2">
           <div className="aspect-[4/3] overflow-hidden rounded-xl">
             <PropertyImage
-              src={brandImages.about}
-              alt={`${brand.founder.name} — ${brand.name}`}
+              src={site.founder.photoUrl || site.images.about}
+              alt={`${site.founder.name} — ${site.name}`}
               className="rounded-xl"
               priority
             />
@@ -36,19 +32,14 @@ export default async function AboutPage() {
             <p className="text-sm font-medium uppercase tracking-wider text-accent">
               Meet the founder
             </p>
-            <h2 className="mt-2 font-serif text-3xl">{brand.founder.name}</h2>
-            <p className="mt-1 text-muted">{brand.founder.title}</p>
+            <h2 className="mt-2 font-serif text-3xl">{site.founder.name}</h2>
+            <p className="mt-1 text-muted">{site.founder.title}</p>
             <p className="mt-4 leading-relaxed text-muted">
-              With {brand.founder.experienceYears}+ years in Udaipur&apos;s property market and{" "}
-              {brand.founder.clientsServed.toLocaleString("en-IN")}+ clients served,{" "}
-              {brand.founder.name.split(" ")[0]} built {brand.name} on trust, transparent
-              pricing advice, and end-to-end support from first site visit to registration.
+              With {site.founder.experienceYears}+ years in {city}&apos;s property market and{" "}
+              {site.founder.clientsServed.toLocaleString("en-IN")}+ clients served,{" "}
+              {site.founder.name.split(" ")[0]} built {site.name} with a clear focus.
             </p>
-            <p className="mt-4 leading-relaxed text-muted">
-              Whether you need a lake-belt apartment, a heritage haveli, a plot to build on,
-              or a commercial space on Airport Road — we shortlist carefully and negotiate
-              with your interests first.
-            </p>
+            <p className="mt-4 leading-relaxed text-muted">{site.founder.bio}</p>
           </div>
         </div>
       </section>
@@ -56,16 +47,13 @@ export default async function AboutPage() {
       <section className="section-padding bg-surface">
         <div className="container-page grid items-center gap-12 lg:grid-cols-2">
           <div className="order-2 lg:order-1">
-            <h2 className="font-serif text-2xl">Rooted in Udaipur</h2>
-            <p className="mt-4 leading-relaxed text-muted">
-              From the lake belt to emerging residential corridors, we know the streets,
-              the paperwork, and the prices — so you don&apos;t have to learn the market alone.
-            </p>
+            <h2 className="font-serif text-2xl">Rooted in {city}</h2>
+            <p className="mt-4 leading-relaxed text-muted">{site.aboutLocationBlurb}</p>
           </div>
           <div className="order-1 aspect-[16/10] overflow-hidden rounded-xl lg:order-2">
             <PropertyImage
-              src={brandImages.city}
-              alt="Udaipur cityscape"
+              src={site.images.city}
+              alt={`${city} cityscape`}
               className="rounded-xl"
             />
           </div>
@@ -76,17 +64,11 @@ export default async function AboutPage() {
         <div className="container-page grid gap-10 md:grid-cols-2">
           <div>
             <h2 className="font-serif text-2xl">Our vision</h2>
-            <p className="mt-4 leading-relaxed text-muted">
-              To be Udaipur&apos;s most trusted real-estate partner — the first name people
-              think of when buying, selling or renting property.
-            </p>
+            <p className="mt-4 leading-relaxed text-muted">{site.vision}</p>
           </div>
           <div>
             <h2 className="font-serif text-2xl">Our mission</h2>
-            <p className="mt-4 leading-relaxed text-muted">
-              Make every property journey simple, safe and rewarding through local knowledge,
-              verified listings and honest advice.
-            </p>
+            <p className="mt-4 leading-relaxed text-muted">{site.mission}</p>
           </div>
         </div>
       </section>

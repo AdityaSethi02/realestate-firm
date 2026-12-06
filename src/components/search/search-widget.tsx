@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { brand } from "@/lib/brand";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
@@ -12,12 +11,14 @@ interface SearchWidgetProps {
   variant?: "hero" | "inline";
   className?: string;
   localities?: string[];
+  locationLabel?: string;
 }
 
 export function SearchWidget({
   variant = "hero",
   className,
   localities = [],
+  locationLabel = "the city",
 }: SearchWidgetProps) {
   const router = useRouter();
   const [locality, setLocality] = useState("All");
@@ -55,7 +56,7 @@ export function SearchWidget({
           value={locality}
           onChange={setLocality}
           options={[
-            { value: "All", label: `All in ${brand.location.split(",")[0]}` },
+            { value: "All", label: `All in ${locationLabel}` },
             ...localities.map((l) => ({ value: l, label: l })),
           ]}
         />

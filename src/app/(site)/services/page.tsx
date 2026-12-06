@@ -2,19 +2,19 @@ import { FaqSection } from "@/components/marketing/faq-section";
 import { ButtonLink } from "@/components/ui/button";
 import { getFaqs } from "@/lib/data/faqs";
 import { getServices } from "@/lib/data/services";
-import { brand } from "@/lib/brand";
-import { getSiteContact, whatsappLinkFromContact } from "@/lib/data/settings";
+import { getSiteContent, whatsappLinkFromContact } from "@/lib/data/settings";
 
 export const metadata = { title: "Services" };
 
 export default async function ServicesPage() {
-  const [services, faqs, contact] = await Promise.all([
+  const [services, faqs, site] = await Promise.all([
     getServices(),
     getFaqs("services"),
-    getSiteContact(),
+    getSiteContent(),
   ]);
+  const city = site.location.split(",")[0]?.trim() || site.location;
   const wa = whatsappLinkFromContact(
-    contact,
+    site.contact,
     "Hi, I'd like help choosing the right service.",
   );
 
@@ -24,7 +24,7 @@ export default async function ServicesPage() {
         <div className="container-page">
           <h1 className="font-serif text-3xl sm:text-4xl">Services</h1>
           <p className="mt-3 max-w-2xl text-muted">
-            {brand.name} covers your property journey in Udaipur — buy, sell, rent, lease, NRI
+            {site.name} covers your property journey in {city} — buy, sell, rent, lease, NRI
             support, loans and documentation — with one dedicated point of contact.
           </p>
 

@@ -8,7 +8,7 @@ import { PropertyMeta, StatusBadge, StarRating } from "@/components/property/pro
 import { getPropertyBySlug, listPublishedProperties } from "@/lib/data/properties";
 import { getReviewsByPropertyId } from "@/lib/data/reviews";
 import { Icons } from "@/components/icons";
-import { brand } from "@/lib/brand";
+import { getSiteContent } from "@/lib/data/settings";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -31,7 +31,10 @@ export default async function PropertyDetailPage({ params }: Props) {
   const property = await getPropertyBySlug(slug);
   if (!property) notFound();
 
-  const reviews = await getReviewsByPropertyId(property.id);
+  const [reviews, site] = await Promise.all([
+    getReviewsByPropertyId(property.id),
+    getSiteContent(),
+  ]);
 
   return (
     <div className="pb-24 lg:pb-12">
@@ -171,7 +174,7 @@ export default async function PropertyDetailPage({ params }: Props) {
                     {review.response ? (
                       <div className="mt-3 rounded-lg bg-accent-light/60 px-4 py-3 text-sm text-muted">
                         <p className="text-xs font-medium uppercase tracking-wider text-accent">
-                          Response from {brand.name}
+                          Response from {site.name}
                         </p>
                         <p className="mt-1 leading-relaxed">{review.response}</p>
                       </div>

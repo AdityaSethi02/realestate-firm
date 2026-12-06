@@ -3,17 +3,21 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { brand, navigation } from "@/lib/brand";
+import { navigation } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 import { Drawer } from "@/components/ui/drawer";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { CompanyLogo, Icons } from "@/components/icons";
-import { useSiteContact } from "@/components/providers/site-contact-provider";
+import {
+  useSiteContact,
+  useSiteContent,
+} from "@/components/providers/site-contact-provider";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 export function Header() {
   const pathname = usePathname();
   const router = useRouter();
+  const site = useSiteContent();
   const contact = useSiteContact();
   const configured = isSupabaseConfigured();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -120,7 +124,7 @@ export function Header() {
           <Link
             href="/"
             className="flex min-w-0 shrink-0 items-center overflow-visible"
-            aria-label={`${brand.name} home`}
+            aria-label={`${site.name} home`}
           >
             <CompanyLogo className="h-14 w-auto shrink-0 sm:h-16" />
           </Link>
@@ -243,8 +247,8 @@ export function Header() {
 
       <Drawer
         open={mobileOpen}
-        onClose={() => setMobileOpen(false)}
-        title={brand.name}
+        onCloseAction={() => setMobileOpen(false)}
+        title={site.name}
         side="right"
         fullWidth
         className="bg-header text-header-foreground"

@@ -93,7 +93,17 @@ export const serviceSchema = serviceBase.extend({
 });
 export const serviceUpdateSchema = serviceBase.partial();
 
-// ---- Settings ----
+const contentBlockSchema = z.object({
+  title: z.string().trim().min(1),
+  desc: z.string().trim().min(1),
+});
+
+const enquiryInterestSchema = z.object({
+  value: z.string().trim().min(1),
+  label: z.string().trim().min(1),
+});
+
+// ---- Settings (full site CMS) ----
 export const settingsSchema = z.object({
   email: z.string().trim().min(1),
   phone: z.string().trim().min(1),
@@ -103,4 +113,28 @@ export const settingsSchema = z.object({
   instagram: nullableText,
   facebook: nullableText,
   youtube: nullableText,
+  name: z.string().trim().min(1),
+  tagline: z.string().trim().min(1),
+  location: z.string().trim().min(1),
+  founderName: z.string().trim().min(1),
+  founderTitle: z.string().trim().min(1),
+  founderExperienceYears: z.number().int().min(0),
+  founderClientsServed: z.number().int().min(0),
+  founderBio: z.string().trim().min(1),
+  founderPhotoUrl: z.string().trim().min(1),
+  aboutIntro: z.string().trim().min(1),
+  aboutLocationBlurb: z.string().trim().min(1),
+  vision: z.string().trim().min(1),
+  mission: z.string().trim().min(1),
+  statsYears: z.number().int().min(0),
+  statsClients: z.number().int().min(0),
+  statsLocalities: z.number().int().min(0),
+  statsListings: z.number().int().min(0),
+  partners: z.array(z.string().trim().min(1)).min(1),
+  whyUs: z.array(contentBlockSchema).min(1),
+  pillars: z.array(contentBlockSchema).min(1),
+  enquiryInterests: z.array(enquiryInterestSchema).min(1),
+  imageHero: z.string().trim().min(1),
+  imageAbout: z.string().trim().min(1),
+  imageCity: z.string().trim().min(1),
 });

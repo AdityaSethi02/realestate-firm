@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { AuthError, requireAdmin } from "@/lib/auth";
 import { listingStatusToDb, mapProperty, propertyTypeToDb } from "@/lib/mappers";
+import { revalidatePublicSite } from "@/lib/revalidate-site";
 import { deleteRemovedStorageUrls } from "@/lib/storage";
 import { allAmenities, allListingStatuses, allPropertyTypes } from "@/types/listing";
 
@@ -114,6 +115,7 @@ export async function PATCH(
       include: { images: true, area: { select: { name: true } } },
     });
 
+    revalidatePublicSite([`/properties/${property.slug}`]);
     return NextResponse.json({ property: mapProperty(property) });
   } catch (error) {
     if (error instanceof AuthError) {
@@ -132,10 +134,11 @@ export async function DELETE(
     await requireAdmin();
     const { id } = await context.params;
     // Soft delete: keep the row (and its enquiries/favorites) but hide it everywhere.
-    await prisma.property.update({
+    const property = await prisma.property.update({
       where: { id },
       data: { deletedAt: new Date(), published: false, featured: false },
     });
+    revalidatePublicSite([`/properties/${property.slug}`]);
     return NextResponse.json({ ok: true });
   } catch (error) {
     if (error instanceof AuthError) {
@@ -163,6 +166,7 @@ export async function PUT(
       data: { deletedAt: null },
       include: { images: true, area: { select: { name: true } } },
     });
+    revalidatePublicSite([`/properties/${property.slug}`]);
     return NextResponse.json({ property: mapProperty(property) });
   } catch (error) {
     if (error instanceof AuthError) {

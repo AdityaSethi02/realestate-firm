@@ -6,7 +6,8 @@ import { Icons } from "@/components/icons";
 
 interface DrawerProps {
   open: boolean;
-  onClose: () => void;
+  /** Client close handler (Action suffix satisfies Next client-boundary prop check). */
+  onCloseAction: () => void;
   title?: string;
   children: ReactNode;
   side?: "left" | "right";
@@ -17,7 +18,7 @@ interface DrawerProps {
 
 export function Drawer({
   open,
-  onClose,
+  onCloseAction,
   title,
   children,
   side = "right",
@@ -56,14 +57,14 @@ export function Drawer({
     if (!open) return;
     document.body.style.overflow = "hidden";
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") onCloseAction();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [open, onClose]);
+  }, [open, onCloseAction]);
 
   if (!mounted) return null;
 
@@ -75,7 +76,7 @@ export function Drawer({
           visible ? "opacity-100" : "opacity-0",
         )}
         style={{ transitionDuration: "280ms" }}
-        onClick={onClose}
+        onClick={onCloseAction}
         aria-hidden="true"
       />
       <div
@@ -98,11 +99,11 @@ export function Drawer({
       >
         <div className="container-page flex h-16 items-center justify-between gap-3 border-b border-current/10 lg:h-[4.5rem]">
           {title && (
-            <h2 className="font-serif text-lg tracking-wide sm:text-xl">{title}</h2>
+            <h2 className="font-serif text-lg tracking-wide sm:text-xl text-header-foreground">{title}</h2>
           )}
           <button
             type="button"
-            onClick={onClose}
+            onClick={onCloseAction}
             className="ml-auto flex h-11 w-11 items-center justify-center rounded-lg opacity-70 transition-opacity touch-manipulation hover:bg-current/10 hover:opacity-100"
             aria-label="Close menu"
           >

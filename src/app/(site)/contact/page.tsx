@@ -10,17 +10,19 @@ import { Icons } from "@/components/icons";
 import { TurnstileField, isTurnstileEnabled } from "@/components/spam/turnstile-field";
 import {
   useSiteContact,
+  useSiteContent,
   useWhatsAppLink,
 } from "@/components/providers/site-contact-provider";
-import { enquiryInterests } from "@/lib/brand";
 import { useToast } from "@/components/providers/toast-provider";
 
 export default function ContactPage() {
   const { showToast } = useToast();
+  const site = useSiteContent();
   const contact = useSiteContact();
+  const enquiryInterests = site.enquiryInterests;
   const wa = useWhatsAppLink();
   const waConsult = useWhatsAppLink("Hi, I'd like a consultation about a property.");
-  const [interest, setInterest] = useState<string>(enquiryInterests[0].value);
+  const [interest, setInterest] = useState<string>(enquiryInterests[0]?.value ?? "other");
   const [busy, setBusy] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const mapsEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(contact.address)}&z=15&output=embed`;

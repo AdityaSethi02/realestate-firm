@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { handleApiError, parseJson } from "@/lib/admin-api";
 import { reviewUpdateSchema } from "@/lib/admin-schemas";
+import { revalidatePublicSite } from "@/lib/revalidate-site";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -21,6 +22,7 @@ export async function PATCH(request: Request, context: Ctx) {
         ...(data.propertyId !== undefined ? { propertyId: data.propertyId || null } : {}),
       },
     });
+    revalidatePublicSite(["/testimonials"]);
     return NextResponse.json({ review });
   } catch (error) {
     return handleApiError(error, "update review");
@@ -32,6 +34,7 @@ export async function DELETE(_request: Request, context: Ctx) {
     await requireAdmin();
     const { id } = await context.params;
     await prisma.review.delete({ where: { id } });
+    revalidatePublicSite(["/testimonials"]);
     return NextResponse.json({ ok: true });
   } catch (error) {
     return handleApiError(error, "delete review");
