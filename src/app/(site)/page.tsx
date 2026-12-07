@@ -121,10 +121,8 @@ export default async function HomePage() {
             </div>
           </Reveal>
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((property, i) => (
-              <Reveal key={property.id} delayMs={i * 40}>
-                <PropertyCard property={property} />
-              </Reveal>
+            {featured.map((property) => (
+              <PropertyCard key={property.id} property={property} />
             ))}
           </div>
         </div>
@@ -195,6 +193,7 @@ export default async function HomePage() {
               src={site.founder.photoUrl || site.images.about}
               alt={site.founder.name}
               className="rounded-xl"
+              sizes="(max-width: 1024px) 100vw, 50vw"
             />
           </div>
           <div>

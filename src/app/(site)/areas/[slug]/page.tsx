@@ -52,6 +52,7 @@ export default async function AreaDetailPage({
           alt={area.name}
           className="absolute inset-0 rounded-none min-h-[42vh] sm:min-h-[48vh]"
           priority
+          sizes="100vw"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/35 to-black/15" />
         <div className="absolute inset-0 flex flex-col justify-end">

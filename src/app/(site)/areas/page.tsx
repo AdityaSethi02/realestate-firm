@@ -1,22 +1,18 @@
 import Link from "next/link";
 import { PropertyImage } from "@/components/media/property-image";
 import { ButtonLink } from "@/components/ui/button";
-import { getListingCountForArea, listAreas } from "@/lib/data/areas";
+import { listAreasWithCounts } from "@/lib/data/areas";
 import { getSiteContent } from "@/lib/data/settings";
 import { Icons } from "@/components/icons";
 
 export const metadata = { title: "Areas" };
 
 export default async function AreasPage() {
-  const [areas, site] = await Promise.all([listAreas(), getSiteContent()]);
+  const [withCounts, site] = await Promise.all([
+    listAreasWithCounts(),
+    getSiteContent(),
+  ]);
   const city = site.location.split(",")[0]?.trim() || site.location;
-
-  const withCounts = await Promise.all(
-    areas.map(async (area) => ({
-      area,
-      count: await getListingCountForArea(area.name),
-    })),
-  );
 
   return (
     <div className="section-padding">
@@ -39,6 +35,7 @@ export default async function AreasPage() {
                   src={area.image}
                   alt={area.name}
                   className="rounded-none transition-transform duration-500 group-hover:scale-[1.03]"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 />
               </div>
               <div className="p-5">

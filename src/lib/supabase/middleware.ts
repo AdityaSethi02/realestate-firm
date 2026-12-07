@@ -1,6 +1,15 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+/** True when the request likely has a Supabase auth session cookie. */
+export function hasSupabaseAuthCookie(request: NextRequest): boolean {
+  return request.cookies.getAll().some(({ name }) => {
+    if (name === "sb-access-token" || name === "sb-refresh-token") return true;
+    // @supabase/ssr cookie names: sb-<ref>-auth-token (+ .0/.1 chunks)
+    return name.startsWith("sb-") && name.includes("auth-token");
+  });
+}
+
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 

@@ -61,7 +61,13 @@ export default async function JournalPostPage({
 
       <div className="container-page mt-8 max-w-3xl">
         <div className="aspect-[16/9] overflow-hidden rounded-xl">
-          <PropertyImage src={post.image} alt={post.title} className="rounded-xl" priority />
+          <PropertyImage
+            src={post.image}
+            alt={post.title}
+            className="rounded-xl"
+            priority
+            sizes="(max-width: 768px) 100vw, 768px"
+          />
         </div>
       </div>
 

@@ -8,7 +8,7 @@ import { useFavorites } from "@/components/providers/favorites-provider";
 import { Icons } from "@/components/icons";
 import { useWhatsAppLink } from "@/components/providers/site-contact-provider";
 import type { Property } from "@/types/listing";
-import { PageLoading } from "@/components/feedback/page-loading";
+import { FavoritesPageSkeleton } from "@/components/feedback/skeletons";
 
 function FavoriteWhatsAppButton({ property }: { property: Property }) {
   const wa = useWhatsAppLink(
@@ -56,7 +56,7 @@ export default function FavoritesPage() {
   }, [favorites, favLoading]);
 
   if (favLoading || loading) {
-    return <PageLoading />;
+    return <FavoritesPageSkeleton />;
   }
 
   if (properties.length === 0) {

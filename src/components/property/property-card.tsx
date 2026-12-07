@@ -35,6 +35,7 @@ export function PropertyCard({
                 src={property.coverImage}
                 alt={property.name}
                 className="rounded-none rounded-t-xl sm:rounded-l-xl sm:rounded-tr-none"
+                sizes="(max-width: 640px) 100vw, 320px"
               />
             </div>
             <div className="absolute left-3 top-3">
@@ -93,6 +94,7 @@ export function PropertyCard({
             src={property.coverImage}
             alt={property.name}
             className="rounded-none rounded-t-xl transition-transform duration-500 group-hover:scale-[1.03]"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           />
         </Link>
         <div className="absolute left-3 top-3 z-10">

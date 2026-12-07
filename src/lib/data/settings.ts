@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { seedSiteDefaults } from "@/lib/brand";
 import { getPrisma, hasDatabase } from "@/lib/db";
 import type {
@@ -7,6 +8,8 @@ import type {
   SiteContent,
 } from "@/types/content";
 import type { Prisma } from "@/generated/prisma";
+
+export const SITE_SETTINGS_TAG = "site-settings";
 
 function asBlocks(value: unknown, fallback: readonly ContentBlock[]): ContentBlock[] {
   if (!Array.isArray(value)) return [...fallback];
@@ -177,12 +180,20 @@ export async function ensureSiteSettings() {
   return prisma.siteSettings.create({ data: siteSettingsCreateFromSeed() });
 }
 
+const loadSiteContentCached = unstable_cache(
+  async (): Promise<SiteContent> => {
+    const row = await ensureSiteSettings();
+    return mapRow(row);
+  },
+  ["site-content-default"],
+  { tags: [SITE_SETTINGS_TAG], revalidate: false },
+);
+
 export async function getSiteContent(): Promise<SiteContent> {
   if (!hasDatabase()) {
     throw new Error("Site content requires a database. Run seed after configuring DATABASE_URL.");
   }
-  const row = await ensureSiteSettings();
-  return mapRow(row);
+  return loadSiteContentCached();
 }
 
 export async function getSiteContact(): Promise<SiteContact> {

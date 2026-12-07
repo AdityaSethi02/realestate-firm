@@ -4,7 +4,10 @@ import { requireAdmin } from "@/lib/auth";
 import { handleApiError, parseJson } from "@/lib/admin-api";
 import { settingsSchema } from "@/lib/admin-schemas";
 import { ensureSiteSettings, siteSettingsCreateFromSeed } from "@/lib/data/settings";
-import { revalidatePublicSite } from "@/lib/revalidate-site";
+import {
+  revalidatePublicSite,
+  revalidateSiteSettingsCache,
+} from "@/lib/revalidate-site";
 
 export async function GET() {
   try {
@@ -28,6 +31,7 @@ export async function PUT(request: Request) {
       create: { ...createBase, ...data, id: "default" },
       update: data,
     });
+    revalidateSiteSettingsCache();
     revalidatePublicSite();
     return NextResponse.json({ settings });
   } catch (error) {

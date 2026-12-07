@@ -26,6 +26,7 @@ export default async function AboutPage() {
               alt={`${site.founder.name} — ${site.name}`}
               className="rounded-xl"
               priority
+              sizes="(max-width: 1024px) 100vw, 50vw"
             />
           </div>
           <div>
@@ -55,6 +56,7 @@ export default async function AboutPage() {
               src={site.images.city}
               alt={`${city} cityscape`}
               className="rounded-xl"
+              sizes="(max-width: 1024px) 100vw, 50vw"
             />
           </div>
         </div>

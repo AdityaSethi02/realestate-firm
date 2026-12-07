@@ -18,6 +18,29 @@ export async function getListingCountForArea(name: string): Promise<number> {
   });
 }
 
+/** One query for areas + published listing counts (avoids N+1 on /areas). */
+export async function listAreasWithCounts(): Promise<
+  { area: Area; count: number }[]
+> {
+  const prisma = getPrisma();
+  const rows = await prisma.area.findMany({
+    orderBy: { name: "asc" },
+    include: {
+      _count: {
+        select: {
+          properties: {
+            where: { published: true, deletedAt: null },
+          },
+        },
+      },
+    },
+  });
+  return rows.map((row) => ({
+    area: mapArea(row),
+    count: row._count.properties,
+  }));
+}
+
 export async function getPropertiesForArea(name: string): Promise<Property[]> {
   const rows = await getPrisma().property.findMany({
     where: { published: true, deletedAt: null, area: { name } },

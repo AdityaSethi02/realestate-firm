@@ -24,7 +24,6 @@ export function Header() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [authed, setAuthed] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [authReady, setAuthReady] = useState(!configured);
   const [signingOut, setSigningOut] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const closeMobile = () => setMobileOpen(false);
@@ -60,8 +59,9 @@ export function Header() {
       if (cancelled) return;
       const signedIn = Boolean(user);
       setAuthed(signedIn);
-      await resolveRole(signedIn);
-      if (!cancelled) setAuthReady(true);
+      // Guests never hit sync — only signed-in users.
+      if (signedIn) await resolveRole(true);
+      else setIsAdmin(false);
     }
 
     void load();
@@ -71,9 +71,11 @@ export function Header() {
     } = supabase.auth.onAuthStateChange((_event, session) => {
       const signedIn = Boolean(session?.user);
       setAuthed(signedIn);
-      void resolveRole(signedIn).then(() => {
-        if (!cancelled) setAuthReady(true);
-      });
+      if (signedIn) {
+        void resolveRole(true);
+      } else {
+        setIsAdmin(false);
+      }
     });
 
     return () => {
@@ -155,80 +157,79 @@ export function Header() {
               >
                 <Icons.Heart className="h-5 w-5" />
               </Link>
-              {authReady &&
-                (authed ? (
-                  <div className="relative" ref={menuRef}>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setAccountOpen((o) => !o)}
-                      className="border-accent/25 bg-transparent text-accent hover:bg-accent/10"
-                      aria-expanded={accountOpen}
-                      aria-haspopup="menu"
-                    >
-                      Account
-                    </Button>
-                    {accountOpen ? (
-                      <div
-                        role="menu"
-                        className="absolute right-0 z-50 mt-2 min-w-[11rem] rounded-lg border border-border bg-surface py-1 text-foreground shadow-soft"
-                      >
-                        <Link
-                          href="/account"
-                          role="menuitem"
-                          className="block px-3 py-2 text-sm hover:bg-background"
-                          onClick={() => setAccountOpen(false)}
-                        >
-                          Profile
-                        </Link>
-                        <Link
-                          href="/favorites"
-                          role="menuitem"
-                          className="block px-3 py-2 text-sm hover:bg-background"
-                          onClick={() => setAccountOpen(false)}
-                        >
-                          Saved
-                        </Link>
-                        <Link
-                          href="/account/searches"
-                          role="menuitem"
-                          className="block px-3 py-2 text-sm hover:bg-background"
-                          onClick={() => setAccountOpen(false)}
-                        >
-                          Saved searches
-                        </Link>
-                        {isAdmin ? (
-                          <Link
-                            href="/admin"
-                            role="menuitem"
-                            className="block px-3 py-2 text-sm hover:bg-background"
-                            onClick={() => setAccountOpen(false)}
-                          >
-                            Admin
-                          </Link>
-                        ) : null}
-                        <button
-                          type="button"
-                          role="menuitem"
-                          className="block w-full px-3 py-2 text-left text-sm hover:bg-background disabled:opacity-60"
-                          onClick={() => void handleSignOut()}
-                          disabled={signingOut}
-                        >
-                          {signingOut ? "Signing out…" : "Log out"}
-                        </button>
-                      </div>
-                    ) : null}
-                  </div>
-                ) : (
-                  <ButtonLink
-                    href={authHref}
+              {authed ? (
+                <div className="relative" ref={menuRef}>
+                  <Button
                     variant="outline"
                     size="sm"
+                    onClick={() => setAccountOpen((o) => !o)}
                     className="border-accent/25 bg-transparent text-accent hover:bg-accent/10"
+                    aria-expanded={accountOpen}
+                    aria-haspopup="menu"
                   >
-                    Sign in
-                  </ButtonLink>
-                ))}
+                    Account
+                  </Button>
+                  {accountOpen ? (
+                    <div
+                      role="menu"
+                      className="absolute right-0 z-50 mt-2 min-w-[11rem] rounded-lg border border-border bg-surface py-1 text-foreground shadow-soft"
+                    >
+                      <Link
+                        href="/account"
+                        role="menuitem"
+                        className="block px-3 py-2 text-sm hover:bg-background"
+                        onClick={() => setAccountOpen(false)}
+                      >
+                        Profile
+                      </Link>
+                      <Link
+                        href="/favorites"
+                        role="menuitem"
+                        className="block px-3 py-2 text-sm hover:bg-background"
+                        onClick={() => setAccountOpen(false)}
+                      >
+                        Saved
+                      </Link>
+                      <Link
+                        href="/account/searches"
+                        role="menuitem"
+                        className="block px-3 py-2 text-sm hover:bg-background"
+                        onClick={() => setAccountOpen(false)}
+                      >
+                        Saved searches
+                      </Link>
+                      {isAdmin ? (
+                        <Link
+                          href="/admin"
+                          role="menuitem"
+                          className="block px-3 py-2 text-sm hover:bg-background"
+                          onClick={() => setAccountOpen(false)}
+                        >
+                          Admin
+                        </Link>
+                      ) : null}
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="block w-full px-3 py-2 text-left text-sm hover:bg-background disabled:opacity-60"
+                        onClick={() => void handleSignOut()}
+                        disabled={signingOut}
+                      >
+                        {signingOut ? "Signing out…" : "Log out"}
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+              ) : (
+                <ButtonLink
+                  href={authHref}
+                  variant="outline"
+                  size="sm"
+                  className="border-accent/25 bg-transparent text-accent hover:bg-accent/10"
+                >
+                  Sign in
+                </ButtonLink>
+              )}
               <ButtonLink href="/contact" variant="secondary" size="sm">
                 Book consultation
               </ButtonLink>
@@ -291,7 +292,7 @@ export function Header() {
           >
             Saved
           </Link>
-          {authReady && authed ? (
+          {authed ? (
             <>
               <Link
                 href="/account"

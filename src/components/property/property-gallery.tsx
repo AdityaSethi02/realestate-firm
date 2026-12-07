@@ -38,6 +38,7 @@ export function PropertyGallery({ images, propertyName }: PropertyGalleryProps) 
               alt={`${propertyName} — Main`}
               className="rounded-none rounded-l-xl"
               priority
+              sizes="(max-width: 768px) 100vw, 60vw"
             />
           </div>
           {[0, 1, 2, 3].map((i) => (

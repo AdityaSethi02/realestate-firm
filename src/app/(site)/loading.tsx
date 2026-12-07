@@ -1,5 +1,5 @@
-import { PageLoading } from "@/components/feedback/page-loading";
+import { HomePageSkeleton } from "@/components/feedback/skeletons";
 
 export default function Loading() {
-  return <PageLoading />;
+  return <HomePageSkeleton />;
 }
